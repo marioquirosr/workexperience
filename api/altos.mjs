@@ -1,7 +1,7 @@
 // marioquiros.com/altos: página privada con código de acceso y lista compartida.
-// El contenido viene cifrado en _altos-app.mjs; la llave vive en la base y el código va adentro.
+// El contenido viene cifrado en _altos-app.mjs; la llave sale del código de acceso.
 // La lista se guarda en Upstash Redis (variables que Vercel agrega al conectar el storage).
-import { createDecipheriv, createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createDecipheriv, createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import bundle from "./_altos-app.mjs";
 
 const B = "/altos", DAY = 864e5;
@@ -23,11 +23,12 @@ function decrypt(key) {
     return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8"));
   } catch { return null; }
 }
-const KEY_ID = "altos:key:fd514a74be31e583";
+const keyFrom = code => scryptSync(norm(code), Buffer.from(bundle, "base64").subarray(0, 12), 32, { N: 2 ** 18, r: 8, p: 1, maxmem: 2 ** 29 });
+// Tras el primer código correcto, la llave queda en la base para las visitas con sesión.
 let app;
 async function open() {
   if (app) return app;
-  const [k] = await redis(["GET", KEY_ID]);
+  const [k] = await redis(["GET", "altos:key:" + version]);
   if (!k || !(app = decrypt(Buffer.from(k, "hex")))) throw new Error("falta llave");
   return app;
 }
@@ -73,7 +74,10 @@ async function handle(req) {
     const k = "altos:try:" + Math.floor(Date.now() / 6e4), [n] = await redis(["INCR", k], ["EXPIRE", k, "120"]);
     if (n > 20) return json({ e: "Demasiados intentos. Espera 1 minuto." }, 429);
     const { code } = (await req.json().catch(() => null)) || {};
-    if (!same(norm(code), norm((await open()).code))) return json({ e: "Ese código no es. Revísalo y prueba otra vez." }, 401);
+    const key = norm(code).length === 8 && keyFrom(code), got = key && decrypt(key);
+    if (!got) return json({ e: "Ese código no es. Revísalo y prueba otra vez." }, 401);
+    app = got;
+    await redis(["SET", "altos:key:" + version, key.toString("hex")]);
     return json({ ok: 1 }, 200, { "set-cookie": `altos=${token(Date.now() + 45 * DAY)}; Path=${B}; Max-Age=${45 * 86400}; HttpOnly; Secure; SameSite=Lax` });
   }
   if (route === "api") {
