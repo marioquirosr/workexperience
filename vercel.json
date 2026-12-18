@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/altos", "destination": "/api/altos" },
+    { "source": "/altos/", "destination": "/api/altos" },
+    { "source": "/altos/:r(entrar|api|sw.js)", "destination": "/api/altos?r=:r" }
+  ]
+}
