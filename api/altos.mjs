@@ -1,7 +1,7 @@
 // marioquiros.com/altos: página privada con código de acceso y lista compartida.
 // El contenido viene cifrado en _altos-app.mjs; la llave sale del código de acceso.
 // La lista se guarda en Upstash Redis (variables que Vercel agrega al conectar el storage).
-import { createDecipheriv, createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
+import { createDecipheriv, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import bundle from "./_altos-app.mjs";
 
 const B = "/altos", DAY = 864e5;
@@ -11,16 +11,17 @@ const envEnd = s => env[s] || env[Object.keys(env).find(k => k.endsWith(s))];
 const norm = s => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const kv = () => [envEnd("KV_REST_API_URL") || envEnd("REDIS_REST_URL"), envEnd("KV_REST_API_TOKEN") || envEnd("REDIS_REST_TOKEN")];
 const mac = s => createHmac("sha256", "altos" + kv()[1]).update(s).digest("hex");
-const version = createHash("sha256").update(bundle).digest("hex").slice(0, 16);
+// Cambia solo si cambia el código de acceso; mientras siga igual, las sesiones valen.
+const version = "5c7a40e5e422d52f";
 const same = (a, b) => timingSafeEqual(Buffer.from(mac("c" + a)), Buffer.from(mac("c" + b)));
 
 // Abre el contenido con una llave; devuelve null si la llave no es.
 function decrypt(key) {
   const b = Buffer.from(bundle, "base64");
   try {
-    const d = createDecipheriv("aes-256-gcm", key, b.subarray(0, 12));
-    d.setAuthTag(b.subarray(12, 28));
-    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8"));
+    const d = createDecipheriv("aes-256-gcm", key, b.subarray(12, 24));
+    d.setAuthTag(b.subarray(24, 40));
+    return JSON.parse(Buffer.concat([d.update(b.subarray(40)), d.final()]).toString("utf8"));
   } catch { return null; }
 }
 const keyFrom = code => scryptSync(norm(code), Buffer.from(bundle, "base64").subarray(0, 12), 32, { N: 2 ** 18, r: 8, p: 1, maxmem: 2 ** 29 });
@@ -38,6 +39,17 @@ async function redis(...cmds) {
   const j = await r.json();
   if (!r.ok || !Array.isArray(j) || j.some(x => x.error)) throw new Error("redis " + r.status);
   return j.map(x => x.result);
+}
+// Cambio único en datos ya guardados: la llegada del sábado queda sin hora, si nadie la editó.
+let moved;
+async function migrate() {
+  if (moved) return;
+  const [s3] = await redis(["HGET", "altos:docs", "plan/s3"]), v = s3 && JSON.parse(s3);
+  if (v && v.t === "13:00" && v.note === "Desde esta hora se puede entrar.") {
+    delete v.t; v.note = "Cuando queramos llegar.";
+    await redis(["HSET", "altos:docs", "plan/s3", JSON.stringify(v)], ["INCR", "altos:rev"]);
+  }
+  moved = true;
 }
 async function state() {
   let [rev, h] = await redis(["GET", "altos:rev"], ["HGETALL", "altos:docs"]);
@@ -57,7 +69,7 @@ const H = { "cache-control": "private, no-store", "x-robots-tag": "noindex, nofo
 const out = (b, s = 200, h = {}) => new Response(b, { status: s, headers: { ...H, ...h } });
 const page = (b, s = 200, h = {}) => out(b, s, { "content-type": "text/html; charset=utf-8", ...h });
 const json = (o, s = 200, h = {}) => out(JSON.stringify(o), s, { "content-type": "application/json", ...h });
-// La sesión vale para esta versión del contenido: si cambia el código, todos vuelven a entrar.
+// Si cambia el código, todos vuelven a entrar.
 const token = exp => exp + "." + mac(exp + version);
 function inside(req) {
   const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)altos=(\d+)\.([0-9a-f]{64})/);
@@ -90,6 +102,7 @@ async function handle(req) {
       await redis(...ops.map(o => o.v === null ? ["HDEL", "altos:docs", o.c + "/" + o.id] : ["HSET", "altos:docs", o.c + "/" + o.id, JSON.stringify(o.v)]), ["INCR", "altos:rev"]);
       return json(await state());
     }
+    await migrate();
     const [rev] = await redis(["GET", "altos:rev"]);
     return rev && u.searchParams.get("rev") === String(rev) ? out(null, 204) : json(await state());
   }
