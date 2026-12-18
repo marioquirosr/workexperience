@@ -40,16 +40,24 @@ async function redis(...cmds) {
   if (!r.ok || !Array.isArray(j) || j.some(x => x.error)) throw new Error("redis " + r.status);
   return j.map(x => x.result);
 }
-// Cambio único en datos ya guardados: la llegada del sábado queda sin hora, si nadie la editó.
+// Una sola vez: agrega los lugares de la guía y pone al día las notas que nadie editó.
 let moved;
 async function migrate() {
   if (moved) return;
-  const [s3] = await redis(["HGET", "altos:docs", "plan/s3"]), v = s3 && JSON.parse(s3);
-  if (v && v.t === "13:00" && v.note === "Desde esta hora se puede entrar.") {
-    delete v.t; v.note = "Cuando queramos llegar.";
-    await redis(["HSET", "altos:docs", "plan/s3", JSON.stringify(v)], ["INCR", "altos:rev"]);
+  const [done, rev] = await redis(["GET", "altos:m2"], ["GET", "altos:rev"]);
+  if (!done && rev) {
+    const { seed, mig } = await open(), cmds = [];
+    const old = await redis(...mig.map(([k]) => ["HGET", "altos:docs", k]));
+    mig.forEach(([k, when, set], i) => {
+      const v = old[i] && JSON.parse(old[i]);
+      if (!v || Object.entries(when).some(([a, b]) => v[a] !== b)) return;
+      for (const [a, b] of Object.entries(set)) if (b === null) delete v[a]; else v[a] = b;
+      cmds.push(["HSET", "altos:docs", k, JSON.stringify(v)]);
+    });
+    for (const [id, v] of Object.entries(seed.places)) cmds.push(["HSETNX", "altos:docs", "places/" + id, JSON.stringify(v)]);
+    await redis(...cmds, ["SET", "altos:m2", "1"], ["INCR", "altos:rev"]);
   }
-  moved = true;
+  moved = !!rev;
 }
 async function state() {
   let [rev, h] = await redis(["GET", "altos:rev"], ["HGETALL", "altos:docs"]);
