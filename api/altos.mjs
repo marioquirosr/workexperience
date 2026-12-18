@@ -1,7 +1,7 @@
 // marioquiros.com/altos: página privada con código de acceso y lista compartida.
-// El contenido viene cifrado en _altos-app.mjs; se abre solo con la variable ALTOS_KEY.
+// El contenido viene cifrado en _altos-app.mjs; la llave sale del código de acceso.
 // La lista se guarda en Upstash Redis (variables que Vercel agrega al conectar el storage).
-import { createDecipheriv, createHmac, timingSafeEqual } from "node:crypto";
+import { createDecipheriv, createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import bundle from "./_altos-app.mjs";
 
 const B = "/altos", DAY = 864e5;
@@ -9,19 +9,31 @@ const COL = ["items", "plan", "places", "pack", "settings"];
 const env = process.env;
 const envEnd = s => env[s] || env[Object.keys(env).find(k => k.endsWith(s))];
 const norm = s => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-const mac = s => createHmac("sha256", env.ALTOS_KEY).update(s).digest("hex");
+const kv = () => [envEnd("KV_REST_API_URL") || envEnd("REDIS_REST_URL"), envEnd("KV_REST_API_TOKEN") || envEnd("REDIS_REST_TOKEN")];
+const mac = s => createHmac("sha256", "altos" + kv()[1]).update(s).digest("hex");
+const version = createHash("sha256").update(bundle).digest("hex").slice(0, 16);
 const same = (a, b) => timingSafeEqual(Buffer.from(mac("c" + a)), Buffer.from(mac("c" + b)));
 
-let app;
-function open() {
-  if (app) return app;
+// Abre el contenido con una llave; devuelve null si la llave no es.
+function decrypt(key) {
   const b = Buffer.from(bundle, "base64");
-  const d = createDecipheriv("aes-256-gcm", Buffer.from(env.ALTOS_KEY.trim(), "hex"), b.subarray(0, 12));
-  d.setAuthTag(b.subarray(12, 28));
-  return (app = JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8")));
+  try {
+    const d = createDecipheriv("aes-256-gcm", key, b.subarray(0, 12));
+    d.setAuthTag(b.subarray(12, 28));
+    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8"));
+  } catch { return null; }
+}
+const keyFrom = code => scryptSync(norm(code), Buffer.from(bundle, "base64").subarray(0, 12), 32, { N: 2 ** 16, r: 8, p: 1, maxmem: 2 ** 28 });
+// Tras el primer código correcto, la llave queda en la base para las visitas con sesión.
+let app;
+async function open() {
+  if (app) return app;
+  const [k] = await redis(["GET", "altos:key:" + version]);
+  if (!k || !(app = decrypt(Buffer.from(k, "hex")))) throw new Error("falta llave");
+  return app;
 }
 async function redis(...cmds) {
-  const url = envEnd("KV_REST_API_URL") || envEnd("REDIS_REST_URL"), tok = envEnd("KV_REST_API_TOKEN") || envEnd("REDIS_REST_TOKEN");
+  const [url, tok] = kv();
   const r = await fetch(url + "/multi-exec", { method: "POST", headers: { authorization: "Bearer " + tok }, body: JSON.stringify(cmds), signal: AbortSignal.timeout(8000) });
   const j = await r.json();
   if (!r.ok || !Array.isArray(j) || j.some(x => x.error)) throw new Error("redis " + r.status);
@@ -30,8 +42,8 @@ async function redis(...cmds) {
 async function state() {
   let [rev, h] = await redis(["GET", "altos:rev"], ["HGETALL", "altos:docs"]);
   if (!rev) {
-    const a = [];
-    for (const c of COL) for (const [id, v] of Object.entries(open().seed[c] || {})) a.push(c + "/" + id, JSON.stringify(v));
+    const a = [], { seed } = await open();
+    for (const c of COL) for (const [id, v] of Object.entries(seed[c] || {})) a.push(c + "/" + id, JSON.stringify(v));
     const [first] = await redis(["SET", "altos:seed", "1", "NX"]);
     if (first) await redis(["HSET", "altos:docs", ...a], ["INCR", "altos:rev"]);
     [rev, h] = await redis(["GET", "altos:rev"], ["HGETALL", "altos:docs"]);
@@ -45,8 +57,8 @@ const H = { "cache-control": "private, no-store", "x-robots-tag": "noindex, nofo
 const out = (b, s = 200, h = {}) => new Response(b, { status: s, headers: { ...H, ...h } });
 const page = (b, s = 200, h = {}) => out(b, s, { "content-type": "text/html; charset=utf-8", ...h });
 const json = (o, s = 200, h = {}) => out(JSON.stringify(o), s, { "content-type": "application/json", ...h });
-// La sesión depende del código: si el código cambia, todos vuelven a entrar.
-const token = exp => exp + "." + mac(exp + norm(open().code));
+// La sesión vale para esta versión del contenido: si cambia el código, todos vuelven a entrar.
+const token = exp => exp + "." + mac(exp + version);
 function inside(req) {
   const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)altos=(\d+)\.([0-9a-f]{64})/);
   return !!m && +m[1] > Date.now() && same(m[1] + "." + m[2], token(+m[1]));
@@ -56,13 +68,16 @@ const okDoc = v => v && typeof v === "object" && !Array.isArray(v) && JSON.strin
 async function handle(req) {
   const u = new URL(req.url, "https://x"), route = u.searchParams.get("r") || u.pathname.replace(/\/+$/, "").split("/altos/")[1] || "";
   if (route === "sw.js") return out(SW, 200, { "content-type": "text/javascript", "service-worker-allowed": B });
-  if (!/^[0-9a-f]{64}$/.test((env.ALTOS_KEY || "").trim()) || !(envEnd("KV_REST_API_URL") || envEnd("REDIS_REST_URL")))
+  if (!kv()[0] || !kv()[1])
     return page("<meta charset=utf-8><title>Página privada</title><p>Esta página todavía se está configurando.", 503);
   if (route === "entrar" && req.method === "POST") {
     const k = "altos:try:" + Math.floor(Date.now() / 6e4), [n] = await redis(["INCR", k], ["EXPIRE", k, "120"]);
     if (n > 20) return json({ e: "Demasiados intentos. Espera 1 minuto." }, 429);
     const { code } = (await req.json().catch(() => null)) || {};
-    if (!same(norm(code), norm(open().code))) return json({ e: "Ese código no es. Revísalo y prueba otra vez." }, 401);
+    const key = norm(code).length === 8 && keyFrom(code), got = key && decrypt(key);
+    if (!got) return json({ e: "Ese código no es. Revísalo y prueba otra vez." }, 401);
+    app = got;
+    await redis(["SET", "altos:key:" + version, key.toString("hex")]);
     return json({ ok: 1 }, 200, { "set-cookie": `altos=${token(Date.now() + 45 * DAY)}; Path=${B}; Max-Age=${45 * 86400}; HttpOnly; Secure; SameSite=Lax` });
   }
   if (route === "api") {
@@ -79,7 +94,7 @@ async function handle(req) {
     return rev && u.searchParams.get("rev") === String(rev) ? out(null, 204) : json(await state());
   }
   if (route) return out("No encontrado", 404);
-  return inside(req) ? page(open().html, 200, { "x-altos": "app" }) : page(LOGIN);
+  return inside(req) ? page((await open()).html, 200, { "x-altos": "app" }) : page(LOGIN);
 }
 const run = req => handle(req).catch(e => { console.error("altos", e?.message); return page("<meta charset=utf-8><title>Página privada</title><p>Ahora mismo no carga. Prueba en un minuto.", 503); });
 export const GET = run, POST = run;
