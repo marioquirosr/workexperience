@@ -4,158 +4,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mario Quirós</title>
-<meta name="description" content="Mario Quirós R. Marketing, estrategia e IA para empresas. Comida, opinión y lifestyle para marcas.">
+<meta name="description" content="Mario Quirós. Creador de contenido y estratega de marketing en Panamá.">
 <meta property="og:title" content="Mario Quirós">
-<meta property="og:description" content="Elige: el lado profesional o el lado creador.">
+<meta property="og:description" content="Creador de contenido y estratega de marketing en Panamá.">
 <meta property="og:image" content="https://marioquiros.vercel.app/assets/img/og-image.jpg">
 <meta property="og:url" content="https://marioquiros.vercel.app/">
 <meta name="theme-color" content="#16151A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=DM+Sans:opsz,wght@9..40,200;9..40,400;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
-/* Portada dividida: dos puertas. Profesional con la línea gráfica 2026 del lado pro (DM Sans, tinta, índigo, lima neón, fucsia); creador con la paleta del mural. */
+/* Portada dividida: 2 rutas según la intención. El nombre vive sobre la costura, común a ambos lados. */
+@property --seam{syntax:'<percentage>';inherits:true;initial-value:50%}
 :root{
-  --ink:#0B1426;
-  --paper:#F3F2EE;
-  --navy:#0F2240;
-  --violet:#7F00FF;
-  --red:#E8473A;
-  --yellow:#F2C65A;
-  --sky:#5DB8EC;
-  --font:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ink:#0B1426; --paper:#F3F2EE; --red:#E8473A; --yellow:#F2C65A;
+  --pro-ink:#16151A; --pro-paper:#FAFAF7; --neon:#CFFF04;
   color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:var(--ink);color:var(--paper);font-family:var(--font);font-weight:700;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:var(--pro-ink);color:var(--paper);font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
-.split{display:flex;min-height:100%;}
-.door{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:40px clamp(20px,4vw,56px) 48px;overflow:hidden;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}
-.door + .door{border-left:3px solid var(--ink)}
-.pro{background:var(--navy)}
+.split{position:relative}
+.name{font-weight:900;letter-spacing:-.045em;line-height:1}
+.door{position:relative;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden}
 .cre{background:var(--red);color:var(--ink)}
-@media (hover:hover){.split:hover .door{flex-grow:.8}.split .door:hover{flex-grow:1.25}}
-.pic{position:absolute;top:96px;width:min(46%,280px);border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--ink)}
-.pic{margin:0}
-.pic img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
-.cre .pic img{object-position:50% 60%}
-.pro .pic{right:clamp(20px,4vw,56px);border-color:#fff}
-.cre .pic{right:clamp(20px,4vw,56px);box-shadow:8px 8px 0 var(--yellow);transform:rotate(2deg)}
-.chip{align-self:flex-start;display:inline-block;border:3px solid var(--ink);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#fff;color:var(--ink);position:relative}
-.door h2{position:relative;font-weight:900;font-size:clamp(44px,6.4vw,84px);line-height:.92;letter-spacing:-.05em}
-.door p{position:relative;font-size:clamp(17px,1.6vw,20px);line-height:1.3;max-width:22em;font-weight:500}
-.door p b{font-weight:800}
-.go{position:relative;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;margin-top:8px;font-weight:800;font-size:16px;padding:12px 20px;border-radius:99px;border:3px solid var(--ink);transition:transform .15s ease,box-shadow .15s ease}
-.pro .go{background:var(--violet);color:#fff;border-color:#fff}
-.pro:hover .go{transform:none}
+.pro{background:var(--pro-ink);color:var(--pro-paper);font-family:'DM Sans',system-ui,sans-serif}
+.pic{overflow:hidden}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.cre .pic{border:3px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--yellow);background:var(--ink)}
+.pro .pic{border-radius:28px}
+.kick{font-size:15px;font-weight:800;line-height:1.2}
+.pro .kick{font-weight:700;color:var(--neon)}
+.door h2{font-weight:900;line-height:1;letter-spacing:-.04em}
+.pro h2{font-weight:700;letter-spacing:-.03em}
+.door p{font-weight:500;line-height:1.35}
+.pro p{font-weight:400;color:#D9D7DF}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;font-weight:800;font-size:16px;white-space:nowrap}
 .cre .go{background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--yellow)}
-.door:hover .go{transform:translate(-2px,-2px)}
-.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:center;padding:20px;pointer-events:none}
-.top .chip{pointer-events:auto;font-size:14px;letter-spacing:.04em;text-transform:none;box-shadow:4px 4px 0 var(--ink)}
-.tags{position:relative;display:flex;flex-wrap:wrap;gap:8px}
-.tags span{font-size:13px;font-weight:800;border:2px solid currentColor;border-radius:99px;padding:3px 10px}
-@media (max-width:760px){
-  .split{flex-direction:column}
-  .door{min-height:50vh;padding:84px 20px 32px;justify-content:flex-end}
-  .door + .door{border-left:0;border-top:3px solid var(--ink)}
-  .pic{top:72px;width:34%;right:20px}
-  .door h2,.door p,.tags{max-width:58%}
-  .door h2{font-size:clamp(32px,9.6vw,46px)}
-  .cre{padding-top:40px}
-  .cre .pic{top:32px}
-}
+.pro .go{background:var(--neon);color:var(--pro-ink);font-weight:700}
+.door:focus-visible{outline:none}
+.door:focus-visible::after{content:"";position:absolute;inset:8px;border:4px solid var(--yellow);border-radius:16px;pointer-events:none}
+.cre:focus-visible::after{border-color:var(--ink)}
+.door:focus-visible .go{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 
-/* Intro neutral sobre las puertas */
-body{display:flex;flex-direction:column;min-height:100%}
-.intro{background:var(--paper);color:var(--ink);border-bottom:3px solid var(--ink);padding:28px clamp(20px,4vw,56px) 26px}
-.intro-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
-.avatar{width:96px;height:96px;border-radius:50%;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--violet);overflow:hidden;background:var(--ink)}
-.avatar img{display:block;width:100%;height:100%;object-fit:cover}
-.intro h1{font-weight:900;font-size:clamp(30px,3.6vw,44px);letter-spacing:-.04em;line-height:1}
-.intro p.who{margin-top:8px;font-size:clamp(17px,1.7vw,21px);line-height:1.3;font-weight:500;max-width:40em}
-.intro p.who b{font-weight:800}
-.creds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.creds span{font-size:13px;font-weight:800;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;background:#fff}
-.ask{grid-column:1/-1;font-weight:900;font-size:clamp(18px,1.8vw,22px);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
-.ask::after{content:"↓";display:inline-grid;place-items:center;width:30px;height:30px;border:3px solid var(--ink);border-radius:50%;font-size:15px;background:var(--yellow)}
-.split{flex:1;min-height:560px}
-.door{justify-content:flex-end}
-.pic{top:28px;width:min(36%,210px)}
-.door h2{font-size:clamp(40px,5vw,68px)}
-@media (max-width:760px){
-  .intro-in{grid-template-columns:auto 1fr;gap:14px;align-items:start}
-  .avatar{width:68px;height:68px}
-  .intro p.who{margin-top:0}
-  .split{min-height:0}
-  .door{padding-top:40px}
-  .pic{top:32px;width:34%}
-  .cre .pic{top:32px}
-  .door h2{font-size:clamp(32px,9.6vw,46px)}
-}
-.door h2.long{font-size:clamp(30px,3.6vw,50px);line-height:1;max-width:11em}
-@media (max-width:760px){.door h2.long{font-size:clamp(24px,7.2vw,34px);max-width:58%}}
-@media (max-width:760px){
-  html,body{height:auto}
-  body{display:block}
-  .split{display:block;min-height:0;flex:none}
-  .door{display:flex;min-height:max(50svh,460px);flex:none;overflow:hidden}
-}
+/* Escritorio: 50/50, foto y textos alineados entre lados */
 @media (min-width:761px){
-  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr clamp(180px,42vh,400px) repeat(5,auto) 1fr;min-height:600px}
-  .door .pic{grid-row:2}.door .chip{grid-row:3}.door h2{grid-row:4}.door p{grid-row:5}.door .tags{grid-row:6}.door .go{grid-row:7}
-  .door{grid-row:1/-1;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,520px);row-gap:14px;align-content:stretch;justify-content:center;padding:40px clamp(28px,4vw,56px) 44px}
-  .door>*{justify-self:start}
-  .pic{position:relative;top:auto;right:auto;width:100%;justify-self:stretch;margin-bottom:12px;transform:none}
-  .pic img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
-  .cre .pic{right:auto;transform:none;box-shadow:8px 8px 0 var(--yellow)}
-  .pro .pic{right:auto}
-  .pro .pic img{object-position:50% 12%}
+  .split{display:grid;grid-template-columns:var(--seam) minmax(0,1fr);min-height:max(100vh,680px);--w:min(520px,38vw);--edge:calc((50vw - var(--w))/2)}
+  .door{justify-content:center;padding:128px 0 48px}
+  .door>*{width:var(--w);margin-left:var(--edge)}
+  /* El contenido se ancla al borde exterior: al expandir el panel, el botón no se mueve */
+  .pro{align-items:flex-end}
+  .pro>*{margin-left:0;margin-right:var(--edge)}
+  .pic{height:clamp(220px,42vh,400px);margin-bottom:28px}
   .cre .pic img{object-position:50% 42%}
-  .door h2,.door h2.long{font-size:clamp(28px,min(2.9vw,5.4vh),42px);line-height:.95;max-width:none;white-space:nowrap}
-  .door p{max-width:26em;font-size:16px}
-  .door .chip{font-size:11px;padding:4px 12px}
-  .door .go{font-size:15px;padding:10px 18px}
-  .tags span{font-size:12px}
-  .door>*:not(.pic){align-self:start}
+  .pro .pic img{object-position:50% 14%}
+  .door h2{font-size:clamp(28px,3vw,44px);margin-top:10px}
+  .door p{font-size:18px;margin-top:12px;min-height:2.7em}
+  .door .go{width:auto;margin-top:22px}
+  .pro .go{margin-right:calc(var(--edge) + var(--w));transform:translateX(100%)}
+  @media (max-width:1099px){.door h2{font-size:clamp(23px,3.05vw,34px)}.door p{font-size:16px;min-height:4.05em}}
+  .name{position:absolute;z-index:2;top:40px;left:var(--seam);font-size:clamp(44px,4.6vw,68px);white-space:nowrap;pointer-events:none}
+  .name span{position:absolute;top:0}
+  .name .a{right:.12em;color:var(--ink)}
+  .name .b{left:.12em;color:var(--pro-paper)}
 }
-@media (prefers-reduced-motion:reduce){.door,.go{transition:none}}
-/* ===== Puerta profesional: línea gráfica 2026 (igual que /pro/) ===== */
-.pro{--pro-ink:#16151A;--pro-paper:#FAFAF7;--pro-indigo:#5D00FF;--pro-neon:#CFFF04;--pro-fuchsia:#FF2E9A;
-  background:var(--pro-ink);color:var(--pro-paper);font-family:'DM Sans',system-ui,sans-serif}
-.pro::before{content:"";position:absolute;width:520px;height:520px;right:-180px;top:-160px;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(93,0,255,.35),rgba(93,0,255,0) 70%);pointer-events:none}
-.pro .pic{border:none;border-radius:28px;box-shadow:none}
-.pro .chip{background:var(--pro-neon);color:var(--pro-ink);border:none;font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:.18em}
-.pro h2{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:-.03em}
-.pro p{font-family:'DM Sans',sans-serif;font-weight:200;color:#D9D7DF}
-.pro p b{font-weight:700;color:var(--pro-paper)}
-.pro .tags span{font-family:'DM Sans',sans-serif;font-weight:700;border:2px solid rgba(250,250,247,.28);color:var(--pro-paper)}
-.pro .go{background:var(--pro-neon);color:var(--pro-ink);border:none;font-family:'DM Sans',sans-serif;font-weight:700;box-shadow:none}
-.pro:hover .go{background:var(--pro-paper)}
-.door + .door{border-left-color:#16151A}
-@media (max-width:760px){.door + .door{border-top-color:#16151A}}
+@media (min-width:1100px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  .split{transition:--seam .45s cubic-bezier(.2,.8,.2,1)}
+  .split:has(.cre:hover),.split:has(.cre:focus-visible){--seam:55%}
+  .split:has(.pro:hover),.split:has(.pro:focus-visible){--seam:45%}
+  .door:hover .pic img,.door:focus-visible .pic img{transform:scale(1.03)}
+}
 
+/* Móvil: las 2 acciones completas al entrar; con texto ampliado crece y se hace scroll */
+@media (max-width:760px){
+  .split{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+  .name{position:relative;z-index:2;order:1;align-self:center;margin:-29px 0;padding:10px 24px 12px;font-size:32px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:99px;white-space:nowrap}
+  .door{flex:1 0 auto;justify-content:center;padding:24px 20px 52px}
+  .pro{order:2;padding:52px 20px 24px}
+  .pic{position:absolute;right:20px;top:24px;width:32%;aspect-ratio:4/5}
+  .cre .pic{box-shadow:5px 5px 0 var(--yellow);border-radius:16px}
+  .pro .pic{top:52px;border-radius:18px}
+  .cre .pic img{object-position:50% 60%}
+  .pro .pic img{object-position:50% 0}
+  .kick,.door h2,.door p{max-width:60%}
+  .kick{font-size:14px}
+  .door h2{font-size:clamp(28px,8.4vw,36px);margin-top:8px}
+  .door p{font-size:16px;margin-top:10px}
+  .door .go{margin-top:16px}
+}
+@media (prefers-reduced-motion:reduce){.pic img{transition:none}}
 </style>
 </head>
 <body>
 <main class="split">
-  <a class="door cre" href="/creador/" aria-label="Entrar al lado creador">
-    <figure class="pic"><img src="/assets/img/creador.jpg" alt="Mario Quirós frente a un mural en Wynwood" width="900" height="1125"></figure>
-    <span class="chip">Para marcas</span>
-    <h2 class="long">Creativo y creador</h2>
-    <p><b>Comida, opinión y lifestyle</b> desde Panamá, con ojo de marketero.</p>
-    <div class="tags"><span>Opinión</span><span>Foodie</span><span>Lifestyle</span></div>
-    <span class="go">Entrar →</span>
+  <h1 class="name" aria-label="Mario Quirós"><span class="a" aria-hidden="true">Mario</span> <span class="b" aria-hidden="true">Quirós</span></h1>
+  <a class="door cre" href="/creador/">
+    <span class="pic"><img src="/assets/img/creador.jpg" alt="" width="900" height="1125" fetchpriority="high"></span>
+    <span class="kick">Colaboraciones y contenido</span>
+    <h2>Creador de contenido</h2>
+    <p>Comida, opinión, nostalgia y vida en Panamá, con ojo de marketero.</p>
+    <span class="go">Ver media kit →</span>
   </a>
-  <a class="door pro" href="/pro/" aria-label="Entrar al lado profesional">
-    <figure class="pic"><img src="/assets/img/hero-800.webp" alt="Mario Quirós dando una charla sobre IA" width="800" height="1000"></figure>
-    <span class="chip">Para empresas</span>
-    <h2>Profesional</h2>
-    <p><b>Estrategia, marketing e IA</b> que se convierte en revenue.</p>
-    <div class="tags"><span>Head of Marketing</span><span>Fractional CMO</span><span>IA aplicada</span></div>
-    <span class="go">Entrar →</span>
+  <a class="door pro" href="/pro/">
+    <span class="pic"><img src="/assets/img/hero-retrato.webp" alt="" width="480" height="600"></span>
+    <span class="kick">Consultoría y liderazgo</span>
+    <h2>Estratega de marketing</h2>
+    <p>Ayudo a empresas a atraer y retener clientes con estrategia, marketing e IA.</p>
+    <span class="go">Ver perfil profesional →</span>
   </a>
 </main>
 </body>
