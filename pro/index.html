@@ -948,6 +948,28 @@
   .case dd{margin:0; font-size:15px; line-height:1.5; color:var(--ink-soft);}
   .logos-label{font-weight:500; font-size:15px; letter-spacing:0; text-transform:none; color:var(--ink-soft);}
 
+  .case-link{display:inline-flex; align-items:center; min-height:44px; font-weight:700; font-size:15px; color:var(--ink); text-underline-offset:4px;}
+
+  /* webly */
+  .webly{padding-bottom:0;}
+  .wb{display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; padding:48px; background:var(--ink); color:var(--paper); border-radius:28px;}
+  .wb img{width:150px; height:auto;}
+  .wb h3{margin-top:24px; font-size:clamp(1.6rem,2.8vw,2.2rem); line-height:1.12; font-weight:500; color:var(--paper); text-wrap:balance;}
+  .wb-txt p{margin-top:14px; font-size:17px; line-height:1.55; color:#D9D7DF; text-wrap:pretty;}
+  .wb-txt .wb-state{font-size:15px; font-weight:700; color:var(--paper);}
+  .wb .btn{margin-top:24px;}
+  .wb-demo{margin:0;}
+  .wb-chat{display:flex; flex-direction:column; gap:14px; padding:24px; border-radius:24px; background:#0D0C22; border:1px solid rgba(255,255,255,.14);}
+  .wb-me{align-self:flex-end; max-width:85%; padding:12px 18px; border-radius:20px 20px 6px 20px; background:#B2A6F7; color:#0D0C22; font-weight:500;}
+  .wb-card{align-self:stretch; margin-right:10%; padding:18px; border-radius:6px 20px 20px 20px; background:#1C1A4A;}
+  .wb-row{display:flex; justify-content:space-between; gap:12px; margin-top:12px; padding:12px 0; border:solid rgba(255,255,255,.16); border-width:1px 0; font-size:18px;}
+  .wb-row s{color:rgba(255,255,255,.66);} .wb-row b{margin-left:8px;}
+  .wb-act{display:flex; gap:18px; margin-top:14px; font-size:15px; font-weight:700; color:#CFC6FF;}
+  .wb-act span:last-child{color:rgba(255,255,255,.66);}
+  .wb-demo figcaption{margin-top:12px; font-size:14px; color:#B9B6C2;}
+  @media (max-width:900px){.wb{grid-template-columns:1fr; gap:28px;}}
+  @media (max-width:760px){.webly{padding-bottom:0;} .wb{padding:24px 20px; border-radius:22px;} .wb img{width:124px;} .wb-txt p{font-size:16px;} .wb .btn{width:100%; justify-content:center;} .wb-chat{padding:16px;} .wb-card{margin-right:0;}}
+
   /* servicios */
   .svcs{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
   .svc{display:flex; flex-direction:column; background:#fff; border:2px solid var(--line); border-radius:28px; padding:28px;}
@@ -1101,9 +1123,9 @@
     <ul class="stats">
       <li class="stat reveal">
         <span class="stat-n" data-to="100" data-pre="+" data-suf="%">+100%</span>
-        <span class="stat-l">en precio de venta al reposicionar una marca de café.</span>
+        <span class="stat-l">en precio de venta frente al plan original de Café Cucuá.</span>
         <span class="stat-m">Brand to Revenue</span>
-        <details class="stat-d"><summary>Ver el caso de la marca de café</summary><dl class="case"><div><dt>Decisión</dt><dd>Investigar la disposición a pagar antes de fijar el precio.</dd></div><div><dt>Ejecución</dt><dd>Reposicionamiento de la marca con la metodología Brand to Revenue.</dd></div><div><dt>Resultado</dt><dd>El precio de venta subió 100%. Mide precio, no ingresos.</dd></div></dl></details>
+        <details class="stat-d"><summary>Ver el caso de Café Cucuá</summary><dl class="case"><div><dt>Problema</dt><dd>El plan era vender un robusta tradicional a $5 y competir por precio en el mercado masivo.</dd></div><div><dt>Decisión</dt><dd>Validar con tostadores, baristas y cafeterías antes de producir.</dd></div><div><dt>Ejecución</dt><dd>Pasar a robusta de especialidad, con identidad penonomeña y venta directa en su tienda online.</dd></div><div><dt>Resultado</dt><dd>Se vende a $9.99 por unidad. Compara precios, no ingresos.</dd></div></dl><a class="case-link" href="https://www.brandtorevenue.agency/B2R_CasoExito_CafeCucua.html" target="_blank" rel="noopener">Leer el caso completo ↗</a></details>
       </li>
       <li class="stat reveal">
         <span class="stat-n" data-to="350" data-pre="USD " data-suf="K">USD 350K</span>
@@ -1135,6 +1157,35 @@
       <li><img src="/assets/logos/farmaciasarrocha.png" style="height:22px" alt="Farmacias Arrocha" loading="lazy" decoding="async"></li>
       <li><img src="/assets/logos/fepafut.png" style="height:46px" alt="FEPAFUT" loading="lazy" decoding="async"></li>
     </ul>
+  </div>
+</section>
+
+<!-- WEBLY: producto propio, en beta. Sin cifras ni enlace hasta tener datos públicos -->
+<section class="section webly" id="webly">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="section-title">Lo que estoy construyendo</h2>
+    </div>
+    <article class="wb reveal">
+      <div class="wb-txt">
+        <img src="/assets/logos/webly.webp" width="360" height="118" loading="lazy" decoding="async" alt="Webly">
+        <h3>Webs que el dueño del negocio edita por chat</h3>
+        <p>Creé Webly para que actualizar una web sea tan fácil como mandar un mensaje. El dueño escribe lo que quiere cambiar, la IA prepara el cambio y nada se publica hasta que él lo aprueba.</p>
+        <p class="wb-state">Producto propio, en beta.</p>
+        <a class="btn btn-contact" href="https://wa.me/50762440096?text=Hola%20Mario%2C%20quiero%20conocer%20m%C3%A1s%20sobre%20Webly." target="_blank" rel="noopener">Conocer Webly</a>
+      </div>
+      <figure class="wb-demo">
+        <div class="wb-chat">
+          <p class="wb-me">Sube las alitas a $13</p>
+          <div class="wb-card">
+            <p class="wb-q">Listo, así quedaría:</p>
+            <p class="wb-row"><span>Alitas</span><span><s>$12</s> <b>$13</b></span></p>
+            <p class="wb-act" aria-hidden="true"><span>Publicar</span><span>Descartar</span></p>
+          </div>
+        </div>
+        <figcaption>Ejemplo de un cambio en Webly</figcaption>
+      </figure>
+    </article>
   </div>
 </section>
 
@@ -1185,16 +1236,29 @@
     </div>
     <div class="xp-list-wrap">
     <div class="xp reveal">
+      <button class="xp-head" type="button" aria-expanded="false" aria-controls="xp-6" id="xp-h-6">
+        <span class="xp-co"><span class="xp-company">Webly</span><span class="xp-dates">2026 – Actualidad</span></span>
+        <span class="xp-mid"><span class="xp-role">Creador</span><span class="xp-key">Webs para negocios que el dueño edita por chat, con IA. En beta.</span></span>
+        <span class="xp-plus" aria-hidden="true"></span>
+      </button>
+      <div class="xp-body" id="xp-6" role="region" aria-labelledby="xp-h-6">
+        <div class="xp-inner">
+          <p class="xp-desc">Producto propio en beta: webs para negocios que el dueño actualiza escribiendo lo que quiere cambiar.</p>
+          <ul class="xp-list"><li>La IA propone cada cambio y el dueño lo revisa en una vista previa antes de publicar.</li><li>Acepta texto, fotos y notas de voz, con historial y opción de deshacer.</li><li>Funciona por suscripción mensual.</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="xp reveal">
       <button class="xp-head" type="button" aria-expanded="false" aria-controls="xp-0" id="xp-h-0">
         <span class="xp-co"><span class="xp-company">Brand to Revenue</span><span class="xp-dates">Ene 2026 – Actualidad</span></span>
-        <span class="xp-mid"><span class="xp-role">Creador · Marketing Architecture &amp; Growth Systems</span><span class="xp-key">Caso real: +100% en el precio de venta de una marca de café.</span></span>
+        <span class="xp-mid"><span class="xp-role">Creador · Marketing Architecture &amp; Growth Systems</span><span class="xp-key">Caso real: Café Cucuá se vende al doble del precio de su plan original.</span></span>
         <span class="xp-plus" aria-hidden="true"></span>
       </button>
       <div class="xp-body" id="xp-0" role="region" aria-labelledby="xp-h-0">
         <div class="xp-inner">
           
           <p class="xp-desc">Metodología que conecta la inversión en marca con resultados de negocio medibles: métricas de marca (awareness, preferencia) junto a métricas de revenue (CAC, ventas, LTV), con apoyo de IA para acelerar el análisis.</p>
-          <ul class="xp-list"><li>Primer caso real: reposicionamiento de una marca de café que elevó su precio de venta 100% mediante investigación de disposición a pagar.</li></ul>
+          <ul class="xp-list"><li>Primer caso real: Café Cucuá, reposicionado como robusta de especialidad. Se vende al doble del precio de su plan original, tras investigar la disposición a pagar.</li></ul>
         </div>
       </div>
     </div>
